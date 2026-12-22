@@ -1,0 +1,48 @@
+.DEFAULT_GOAL := help
+.PHONY: build validate validate-input help
+
+PACKER ?= packer
+
+TYPE ?=
+VALID_TYPES := docker vm
+
+OS ?=
+VALID_OS := ubuntu
+
+ARCH ?= both
+VALID_ARCH := arm64 amd64 both
+
+validate-input:
+	@if [ -z "$(TYPE)" ] || [ -z "$(OS)" ]; then \
+		echo "Usage: make $(MAKECMDGOALS) TYPE=<docker|vm> OS=<ubuntu> [ARCH=<amd64|arm64|both>]"; exit 1; \
+	fi
+	@if ! echo "$(VALID_TYPES)" | grep -qw "$(TYPE)"; then \
+		echo "Invalid type: $(TYPE)"; exit 1; \
+	fi
+	@if ! echo "$(VALID_OS)" | grep -qw "$(OS)"; then \
+		echo "Invalid OS: $(OS)"; exit 1; \
+	fi
+	@if ! echo "$(VALID_ARCH)" | grep -qw "$(ARCH)"; then \
+		echo "Invalid architecture: $(ARCH)"; exit 1; \
+	fi
+
+build: validate-input
+	$(PACKER) init packer/$(TYPE)/plugins.pkr.hcl
+	cd packer/$(TYPE)/$(OS) && \
+	$(PACKER) build \
+		$(if $(filter both,$(ARCH)),,-only=ubuntu-$$(grep -m1 'ubuntu_version' ubuntu.auto.pkrvars.hcl | cut -d '"' -f 2)-$(ARCH).*) \
+		.
+
+validate: validate-input
+	$(PACKER) init packer/$(TYPE)/plugins.pkr.hcl
+	cd packer/$(TYPE)/$(OS) && \
+	$(PACKER) validate \
+		$(if $(filter both,$(ARCH)),,-only=ubuntu-$$(grep -m1 'ubuntu_version' ubuntu.auto.pkrvars.hcl | cut -d '"' -f 2)-$(ARCH).*) \
+		.
+
+help:
+	@echo "Available commands:"
+	@echo "  make build TYPE=docker OS=ubuntu [ARCH=amd64|arm64|both]"
+	@echo "  make validate TYPE=docker OS=ubuntu [ARCH=amd64|arm64|both]"
+	@echo "  make build TYPE=vm OS=ubuntu [ARCH=amd64|arm64|both]"
+	@echo "  make validate TYPE=vm OS=ubuntu [ARCH=amd64|arm64|both]"

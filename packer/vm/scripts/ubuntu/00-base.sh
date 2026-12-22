@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+
+echo "Installing Ubuntu base packages..."
+
+apt update
+
+apt install -y --no-install-recommends \
+  ca-certificates \
+  curl \
+  wget \
+  unzip \
+  tar \
+  file \
+  gpgv \
+  python3 \
+  python3-dev \
+  python3-pip \
+  python3-venv \
+  build-essential \
+  autoconf \
+  automake \
+  cargo \
+  pkg-config \
+  libfontconfig1-dev \
+  libjpeg-dev \
+  libusb-1.0-0-dev \
+  cloud-init \
+  qemu-guest-agent \
+  openssh-server \
+  sudo \
+  cloud-guest-utils
+
+echo "Enabling services..."
+
+if systemctl cat qemu-guest-agent.socket >/dev/null 2>&1; then
+  systemctl enable qemu-guest-agent.socket
+fi
+systemctl enable ssh.service
+
+echo "Ubuntu base provisioning completed."

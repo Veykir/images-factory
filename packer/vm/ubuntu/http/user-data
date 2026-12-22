@@ -1,0 +1,39 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  refresh-installer:
+    update: false
+
+  network:
+    version: 2
+    ethernets:
+      default:
+        match:
+          name: "en*"
+        dhcp4: true
+
+  locale: en_US.UTF-8
+
+  keyboard:
+    layout: us
+
+  identity:
+    hostname: ubuntu-base
+    realname: Temporary Packer User
+    username: packer
+    password: "$6$rWyv2gu9wiIWgFe7$X852IL0YVMKkcwzxKG9v4nU6DoeKR14lowMMOKrCxo7OGYrcUvtZ77QEZPACtmleCLvKItVXb36ENH3l3phCn/"
+
+  storage:
+    layout:
+      name: direct
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  updates: security
+
+  late-commands:
+    - curtin in-target --target=/target -- bash -c 'echo "packer ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/packer'
+    - curtin in-target --target=/target -- chmod 0440 /etc/sudoers.d/packer

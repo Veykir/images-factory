@@ -1,0 +1,17 @@
+name: Label Sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/labels.yaml"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  label_sync:
+    uses: kkrypt0nn/actions/.github/workflows/label_sync.yaml@df1c263102868d9e463527f39bec093850ae882a # v0.3.0

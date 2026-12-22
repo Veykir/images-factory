@@ -1,0 +1,149 @@
+source "qemu" "ubuntu_arm64" {
+  qemu_binary = "qemu-system-aarch64"
+
+  machine_type = "virt"
+  accelerator  = var.qemu_accelerator
+
+  efi_boot          = true
+  efi_firmware_code = var.efi_arm64_code
+  efi_firmware_vars = var.efi_arm64_vars
+
+  iso_url      = var.iso_arm64_url
+  iso_checksum = var.iso_arm64_checksum
+
+  output_directory = "../../../dist/ubuntu-${var.ubuntu_version}-arm64"
+  vm_name          = "ubuntu-${var.ubuntu_version}-arm64"
+
+  format    = "qcow2"
+  disk_size = "20G"
+
+  disk_interface = "virtio"
+  net_device     = "virtio-net"
+
+  cpus   = 4
+  memory = 4096
+
+  headless = true
+  qemuargs = [
+    # ["-display", "cocoa"], # when using headless = false
+    ["-monitor", "none"]
+  ]
+
+  http_directory = var.http_directory
+
+  boot_wait = "10s"
+
+  boot_command = [
+    "<wait5>",
+    "<esc><wait>",
+    "c<wait>",
+    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait>",
+    "initrd /casper/initrd<enter><wait>",
+    "boot<enter>"
+  ]
+
+  ssh_username = var.packer_username
+  ssh_password = var.packer_password
+  ssh_timeout  = "45m"
+
+  shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
+  shutdown_timeout = "5m"
+}
+
+source "qemu" "ubuntu_amd64" {
+  qemu_binary = "qemu-system-x86_64"
+
+  machine_type  = "q35"
+  accelerator   = "tcg"
+
+  efi_boot          = true
+  efi_firmware_code = var.efi_amd64_code
+  efi_firmware_vars = var.efi_amd64_vars
+
+  iso_url      = var.iso_amd64_url
+  iso_checksum = var.iso_amd64_checksum
+
+  output_directory = "../../../dist/ubuntu-${var.ubuntu_version}-amd64"
+  vm_name          = "ubuntu-${var.ubuntu_version}-amd64"
+
+  format    = "qcow2"
+  disk_size = "20G"
+
+  disk_interface = "virtio"
+  net_device     = "virtio-net"
+
+  cpus   = 4
+  memory = 4096
+
+  headless = false
+  qemuargs = [
+    ["-display", "cocoa"],
+    ["-monitor", "none"]
+  ]
+
+  http_directory = var.http_directory
+
+  boot_wait = "10s"
+
+  boot_command = [
+    "<wait5>",
+    "<esc><wait>",
+    "c<wait>",
+    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait>",
+    "initrd /casper/initrd<enter><wait>",
+    "boot<enter>"
+  ]
+
+  ssh_username = var.packer_username
+  ssh_password = var.packer_password
+  ssh_timeout  = "45m"
+
+  shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
+  shutdown_timeout = "5m"
+}
+
+build {
+  name = "ubuntu-26.04.1-arm64"
+
+  sources = [
+    "source.qemu.ubuntu_arm64"
+  ]
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/00-base.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/10-tools.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/99-cleanup.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+}
+
+build {
+  name = "ubuntu-26.04.1-amd64"
+
+  sources = [
+    "source.qemu.ubuntu_amd64"
+  ]
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/00-base.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/10-tools.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/99-cleanup.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+}

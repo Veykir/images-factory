@@ -1,0 +1,65 @@
+locals {
+  image_tag = "${var.ubuntu_version}-${formatdate("YYYYMMDD", timestamp())}"
+}
+
+source "docker" "ubuntu_arm64" {
+  image     = "ubuntu:${var.ubuntu_version}"
+  platform  = "linux/arm64"
+  commit    = true
+}
+
+source "docker" "ubuntu_amd64" {
+  image     = "ubuntu:${var.ubuntu_version}"
+  platform  = "linux/amd64"
+  commit    = true
+}
+
+build {
+  name = "ubuntu-${var.ubuntu_version}-arm64"
+
+  sources = [
+    "source.docker.ubuntu_arm64"
+  ]
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/00-base.sh"
+  }
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/99-cleanup.sh"
+  }
+
+  post-processors {
+    post-processor "docker-tag" {
+      repository = "ghcr.io/veykir/veykir-container"
+      tags       = ["${local.image_tag}-arm64"]
+    }
+  }
+}
+
+build {
+  name = "ubuntu-${var.ubuntu_version}-amd64"
+
+  sources = [
+    "source.docker.ubuntu_amd64"
+  ]
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/00-base.sh"
+  }
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/10-tools.sh"
+  }
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/99-cleanup.sh"
+  }
+
+  post-processors {
+    post-processor "docker-tag" {
+      repository = "ghcr.io/veykir/veykir-container"
+      tags       = ["${local.image_tag}-amd64"]
+    }
+  }
+}

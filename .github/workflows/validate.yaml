@@ -1,0 +1,38 @@
+name: Validate Packer Templates
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate ${{ matrix.type }} / ${{ matrix.os }} / ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        type:
+          - docker
+          - vm
+        os:
+          - ubuntu
+        arch:
+          - amd64
+          - arm64
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Packer
+        uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
+        with:
+          version: "1.16.3"
+
+      - name: Validate
+        run: |
+          make validate TYPE=${{ matrix.type }} OS=${{ matrix.os }} ARCH=${{ matrix.arch }}
