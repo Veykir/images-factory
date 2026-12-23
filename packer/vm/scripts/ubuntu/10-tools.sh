@@ -91,10 +91,10 @@ YARA_X_VERSION="1.25.0"
 
 echo "Installing forensic tools for ${ARCH}"
 
-apt update
+apt-get update
 
 # Tools as Ubuntu packages
-apt install -y --no-install-recommends \
+apt-get install -y --no-install-recommends \
   "dcfldd=${DCFLDD_VERSION}" \
   "libimage-exiftool-perl=${EXIFTOOL_VERSION}" \
   "foremost=${FOREMOST_VERSION}" \
@@ -149,7 +149,7 @@ chmod +x /opt/yara-x/yr
 ln -sf /opt/yara-x/yr /usr/local/bin/yr
 
 # Cleanup build dependencies
-apt purge -y \
+apt-get purge -y \
   build-essential \
   cargo \
   autoconf \
@@ -159,8 +159,8 @@ apt purge -y \
   libjpeg-dev \
   libusb-1.0-0-dev
 
-apt autoremove -y
-apt clean
+apt-get autoremove -y
+apt-get clean
 
 rm -rf \
   /var/lib/apt/lists/* \

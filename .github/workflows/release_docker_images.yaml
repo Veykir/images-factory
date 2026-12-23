@@ -1,0 +1,106 @@
+name: Release Docker Images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  metadata:
+    name: Prepare release metadata
+    runs-on: ubuntu-latest
+
+    outputs:
+      date: ${{ steps.release.outputs.date }}
+
+    steps:
+      - name: Set release date
+        id: release
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.os }}-${{ matrix.version }}-${{ matrix.arch }}
+    needs: metadata
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu
+            version: "26.04"
+            arch: amd64
+            runner: ubuntu-26.04
+
+          - os: ubuntu
+            version: "26.04"
+            arch: arm64
+            runner: ubuntu-26.04-arm
+
+    runs-on: ${{ matrix.runner }}
+
+    env:
+      OS: ${{ matrix.os }}
+      OS_VERSION: ${{ matrix.version }}
+      ARCH: ${{ matrix.arch }}
+      DATE: ${{ needs.metadata.outputs.date }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Packer
+        uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
+        with:
+          version: "1.16.3"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Initialize Packer
+        run: packer init .
+        working-directory: ./packer/docker/${{ matrix.os }}
+
+      - name: Build Docker Image
+        run: make build TYPE=docker OS=${OS} ARCH=${ARCH}
+
+      - name: Push Docker Image to GHCR
+        run: |
+          IMAGE="ghcr.io/veykir/veykir-container"
+
+          docker push "${IMAGE}:${OS_VERSION}-${DATE}-${ARCH}"
+
+  manifest:
+    name: Create multi-architecture manifest
+    needs: [metadata, build]
+    runs-on: ubuntu-latest
+
+    env:
+      OS: ubuntu
+      OS_VERSION: "26.04"
+      DATE: ${{ needs.metadata.outputs.date }}
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-architecture manifest
+        run: |
+          IMAGE="ghcr.io/veykir/veykir-container"
+
+          docker buildx imagetools create \
+            --tag "${IMAGE}:${OS}-${OS_VERSION}-${DATE}" \
+            "${IMAGE}:${OS_VERSION}-${DATE}-amd64" \
+            "${IMAGE}:${OS_VERSION}-${DATE}-arm64"

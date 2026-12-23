@@ -11,7 +11,7 @@ rm -rf /var/tmp/*
 rm -f /root/.bash_history
 find /home -name .bash_history -type f -delete
 
-apt clean
+apt-get clean
 rm -rf /var/lib/apt/lists/*
 
 sync

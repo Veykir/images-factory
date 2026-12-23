@@ -5,9 +5,9 @@ export DEBIAN_FRONTEND=noninteractive
 
 echo "Installing Ubuntu base packages..."
 
-apt update
+apt-get update
 
-apt install -y --no-install-recommends \
+apt-get install -y --no-install-recommends \
   ca-certificates \
   curl \
   wget \
