@@ -6,12 +6,30 @@ source "docker" "ubuntu_arm64" {
   image     = "ubuntu:${var.ubuntu_version}"
   platform  = "linux/arm64"
   commit    = true
+
+  run_command = [
+    "-d",
+    "-i",
+    "-t",
+    "--entrypoint=/bin/bash",
+    "--",
+    "{{.Image}}"
+  ]
 }
 
 source "docker" "ubuntu_amd64" {
   image     = "ubuntu:${var.ubuntu_version}"
   platform  = "linux/amd64"
   commit    = true
+
+  run_command = [
+    "-d",
+    "-i",
+    "-t",
+    "--entrypoint=/bin/bash",
+    "--",
+    "{{.Image}}"
+  ]
 }
 
 build {
