@@ -4,7 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "packer/**"
   pull_request:
+    paths:
+      - "packer/**"
   workflow_dispatch:
 
 jobs:
