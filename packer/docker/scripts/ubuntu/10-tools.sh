@@ -152,6 +152,7 @@ ln -sf /opt/yara-x/yr /usr/local/bin/yr
 apt-get purge -y \
   build-essential \
   cargo \
+  rustc \
   autoconf \
   automake \
   pkg-config \
@@ -159,7 +160,7 @@ apt-get purge -y \
   libjpeg-dev \
   libusb-1.0-0-dev
 
-apt-get autoremove -y
+apt-get autoremove --purge -y
 apt-get clean
 
 rm -rf \

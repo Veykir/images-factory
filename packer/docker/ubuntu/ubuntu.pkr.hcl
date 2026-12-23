@@ -44,6 +44,10 @@ build {
   }
 
   provisioner "shell" {
+    script = "../scripts/ubuntu/10-tools.sh"
+  }
+
+  provisioner "shell" {
     script = "../scripts/ubuntu/99-cleanup.sh"
   }
 
