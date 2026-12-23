@@ -1,5 +1,5 @@
 locals {
-  image_tag = "${var.ubuntu_version}-${formatdate("YYYYMMDD", timestamp())}"
+  image_tag = "ubuntu-${var.ubuntu_version}-${formatdate("YYYYMMDD", timestamp())}"
 }
 
 source "docker" "ubuntu_arm64" {
