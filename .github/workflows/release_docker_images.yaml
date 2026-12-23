@@ -20,28 +20,26 @@ jobs:
         id: release
         run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
-  build:
-    name: Build ${{ matrix.os }}-${{ matrix.version }}-${{ matrix.arch }}
+  build-ubuntu:
+    name: Build Ubuntu ${{ matrix.version }}-${{ matrix.arch }}
     needs: metadata
 
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu
-            version: "26.04"
+          - version: "26.04"
             arch: amd64
             runner: ubuntu-26.04
 
-          - os: ubuntu
-            version: "26.04"
+          - version: "26.04"
             arch: arm64
             runner: ubuntu-26.04-arm
 
     runs-on: ${{ matrix.runner }}
 
     env:
-      OS: ${{ matrix.os }}
+      OS: ubuntu
       OS_VERSION: ${{ matrix.version }}
       ARCH: ${{ matrix.arch }}
       DATE: ${{ needs.metadata.outputs.date }}
@@ -64,7 +62,7 @@ jobs:
 
       - name: Initialize Packer
         run: packer init .
-        working-directory: ./packer/docker/${{ matrix.os }}
+        working-directory: ./packer/docker/ubuntu
 
       - name: Build Docker Image
         run: make build TYPE=docker OS=${OS} ARCH=${ARCH}
@@ -75,14 +73,19 @@ jobs:
 
           docker push "${IMAGE}:${OS_VERSION}-${DATE}-${ARCH}"
 
-  manifest:
-    name: Create multi-architecture manifest
-    needs: [metadata, build]
+  manifest-ubuntu:
+    name: Create Ubuntu ${{ matrix.version }} manifest
+    needs: [metadata, build-ubuntu]
+
+    strategy:
+      matrix:
+        version: ["26.04"]
+
     runs-on: ubuntu-latest
 
     env:
       OS: ubuntu
-      OS_VERSION: "26.04"
+      OS_VERSION: ${{ matrix.version }}
       DATE: ${{ needs.metadata.outputs.date }}
 
     steps:
