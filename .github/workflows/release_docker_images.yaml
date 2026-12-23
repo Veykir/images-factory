@@ -43,10 +43,19 @@ jobs:
       OS_VERSION: ${{ matrix.version }}
       ARCH: ${{ matrix.arch }}
       DATE: ${{ needs.metadata.outputs.date }}
+      PACKER_CACHE_DIR: ~/.cache/packer
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache Packer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/packer
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-${{ hashFiles('packer/docker/ubuntu/**') }}
+          restore-keys: |
+            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-
 
       - name: Install Packer
         uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
