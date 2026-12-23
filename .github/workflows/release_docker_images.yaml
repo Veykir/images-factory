@@ -71,7 +71,7 @@ jobs:
         run: |
           IMAGE="ghcr.io/veykir/veykir-container"
 
-          docker push "${IMAGE}:${OS_VERSION}-${DATE}-${ARCH}"
+          docker push "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}"
 
   manifest-ubuntu:
     name: Create Ubuntu ${{ matrix.version }} manifest
@@ -105,5 +105,5 @@ jobs:
 
           docker buildx imagetools create \
             --tag "${IMAGE}:${OS}-${OS_VERSION}-${DATE}" \
-            "${IMAGE}:${OS_VERSION}-${DATE}-amd64" \
-            "${IMAGE}:${OS_VERSION}-${DATE}-arm64"
+            "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-amd64" \
+            "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-arm64"
