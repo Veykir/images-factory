@@ -119,6 +119,16 @@ build {
     execute_command = "sudo -E bash '{{ .Path }}'"
   }
 
+  provisioner "file" {
+    source      = "../../../licenses/"
+    destination = "/tmp/licenses/"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/11-licenses.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
   provisioner "shell" {
     script          = "../scripts/ubuntu/99-cleanup.sh"
     execute_command = "sudo -E bash '{{ .Path }}'"
@@ -139,6 +149,16 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/10-tools.sh"
+    execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "file" {
+    source      = "../../../licenses/"
+    destination = "/tmp/licenses/"
+  }
+
+  provisioner "shell" {
+    script          = "../scripts/ubuntu/11-licenses.sh"
     execute_command = "sudo -E bash '{{ .Path }}'"
   }
 

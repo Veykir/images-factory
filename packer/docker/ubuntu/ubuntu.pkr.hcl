@@ -47,6 +47,15 @@ build {
     script = "../scripts/ubuntu/10-tools.sh"
   }
 
+  provisioner "file" {
+    source      = "../../../licenses/"
+    destination = "/tmp/licenses/"
+  }
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/11-licenses.sh"
+  }
+
   provisioner "shell" {
     script = "../scripts/ubuntu/99-cleanup.sh"
   }
@@ -72,6 +81,15 @@ build {
 
   provisioner "shell" {
     script = "../scripts/ubuntu/10-tools.sh"
+  }
+
+  provisioner "file" {
+    source      = "../../../licenses/"
+    destination = "/tmp/licenses/"
+  }
+
+  provisioner "shell" {
+    script = "../scripts/ubuntu/11-licenses.sh"
   }
 
   provisioner "shell" {
