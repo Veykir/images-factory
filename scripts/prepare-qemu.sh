@@ -21,17 +21,10 @@ AMD_VARS="/usr/share/OVMF/OVMF_VARS_4M.fd"
 cp "${ARM_VARS}" "${EFI_DIR}/arm64-vars.fd"
 cp "${AMD_VARS}" "${EFI_DIR}/amd64-vars.fd"
 
-if [[ -e /dev/kvm ]]; then
-  QEMU_ACCELERATOR="kvm"
-else
-  QEMU_ACCELERATOR="tcg"
-fi
-echo "Using QEMU accelerator: ${QEMU_ACCELERATOR}"
-
 {
   echo "PKR_VAR_efi_arm64_code=${ARM_CODE}"
   echo "PKR_VAR_efi_arm64_vars=${EFI_DIR}/arm64-vars.fd"
   echo "PKR_VAR_efi_amd64_code=${AMD_CODE}"
   echo "PKR_VAR_efi_amd64_vars=${EFI_DIR}/amd64-vars.fd"
-  echo "PKR_VAR_qemu_accelerator=${QEMU_ACCELERATOR}"
+  echo "PKR_VAR_qemu_accelerator=tcg" # GitHub runners do not expose KVM
 } >> "${GITHUB_ENV}"
