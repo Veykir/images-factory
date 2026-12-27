@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_docker_images:
+        description: Create and push Docker images
+        required: true
+        type: boolean
+        default: true
+      create_git_tag:
+        description: Create Git tag and GitHub Release
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  metadata:
+    name: Prepare release metadata
+    runs-on: ubuntu-latest
+
+    outputs:
+      date: ${{ steps.release.outputs.date }}
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      - name: Set release version
+        id: release
+        run: |
+          DATE="$(date -u +%Y%m%d)"
+
+          echo "date=${DATE}" >> "$GITHUB_OUTPUT"
+          echo "version=v${DATE}" >> "$GITHUB_OUTPUT"
+
+  docker:
+    name: Create Docker images
+    needs: metadata
+    if: ${{ inputs.create_docker_images }}
+
+    permissions:
+      contents: read
+      packages: write
+
+    uses: ./.github/workflows/docker-images.yaml
+    with:
+      release_date: ${{ needs.metadata.outputs.date }}
+
+  release:
+    name: Create GitHub Release
+    needs: [metadata, docker]
+    runs-on: ubuntu-latest
+
+    if: >-
+      ${{
+        always() &&
+        inputs.create_git_tag &&
+        (
+          needs.docker.result == 'success' ||
+          needs.docker.result == 'skipped'
+        )
+      }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Create and push Git tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git tag -a "$VERSION" -m "Veykir Pre-built Images $VERSION"
+          git push origin "$VERSION"
+        env:
+          VERSION: ${{ needs.metadata.outputs.version }}
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.metadata.outputs.version }}
+        run: |
+          gh release create "$VERSION" \
+            --verify-tag \
+            --title "Veykir Pre-built Images $VERSION" \
+            --generate-notes
