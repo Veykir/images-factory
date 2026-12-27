@@ -49,6 +49,46 @@ jobs:
         if: ${{ matrix.type == 'vm' }}
         run: bash scripts/prepare-qemu.sh
 
+      - name: Debug Packer environment
+        run: |
+          echo "=== Runner ==="
+          uname -a
+          echo "Architecture: $(uname -m)"
+
+          echo ""
+          echo "=== QEMU ==="
+          echo "Accelerator: ${PKR_VAR_qemu_accelerator:-not set}"
+          echo "KVM device: $(if [[ -e /dev/kvm ]]; then echo available; else echo unavailable; fi)"
+
+          echo ""
+          echo "=== Packer variables ==="
+          env | sort | grep '^PKR_VAR_' || true
+
+          echo ""
+          echo "=== EFI firmware ==="
+          for VAR in \
+            PKR_VAR_efi_arm64_code \
+            PKR_VAR_efi_arm64_vars \
+            PKR_VAR_efi_amd64_code \
+            PKR_VAR_efi_amd64_vars
+          do
+            VALUE="${!VAR:-}"
+            if [[ -n "${VALUE}" ]]; then
+              if [[ -f "${VALUE}" ]]; then
+                echo "${VAR}: ${VALUE} (exists)"
+              else
+                echo "${VAR}: ${VALUE} (MISSING)"
+              fi
+            else
+              echo "${VAR}: NOT SET"
+            fi
+          done
+
+          echo ""
+          echo "=== QEMU binaries ==="
+          command -v qemu-system-x86_64 || true
+          command -v qemu-system-aarch64 || true
+
       - name: Initialize Packer
         run: packer init .
         working-directory: ./packer/${{ matrix.type }}
