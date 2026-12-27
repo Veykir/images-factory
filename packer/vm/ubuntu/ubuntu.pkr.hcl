@@ -54,7 +54,7 @@ source "qemu" "ubuntu_amd64" {
   qemu_binary = "qemu-system-x86_64"
 
   machine_type = "q35"
-  accelerator  = "tcg"
+  accelerator  = var.qemu_accelerator
 
   efi_boot          = true
   efi_firmware_code = var.efi_amd64_code

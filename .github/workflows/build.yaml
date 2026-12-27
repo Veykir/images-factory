@@ -1,4 +1,4 @@
-name: Build Packer Templates
+name: Build Packer Images
 
 on:
   workflow_dispatch:
@@ -45,9 +45,21 @@ jobs:
         with:
           version: "1.16.3"
 
+      - name: Prepare QEMU
+        if: ${{ matrix.type == 'vm' }}
+        run: bash scripts/prepare-qemu.sh
+
       - name: Initialize Packer
         run: packer init .
         working-directory: ./packer/${{ matrix.type }}
+
+      - name: Validate
+        run: |
+          make validate \
+            TYPE=${{ matrix.type }} \
+            OS=$(echo "${{ matrix.distro }}" | cut -d- -f1) \
+            ARCH=${{ matrix.arch }} \
+            VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
 
       - name: Build
         run: |
