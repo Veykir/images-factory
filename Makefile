@@ -1,6 +1,5 @@
-
 .DEFAULT_GOAL := help
-.PHONY: build validate validate-input help
+.PHONY: build validate format format-fix validate-input help
 
 PACKER ?= packer
 
@@ -20,7 +19,7 @@ EFFECTIVE_VERSION = $(if $(VERSION),$(VERSION),$(DEFAULT_VERSION))
 
 validate-input:
 	@if [ -z "$(TYPE)" ] || [ -z "$(OS)" ]; then \
-		echo "Usage: make $(MAKECMDGOALS) TYPE=<docker|vm> OS=<ubuntu|alpine> [ARCH=<amd64|arm64|both>] [VERSION=<version>]"; exit 1; \
+		echo "Usage: make $(MAKECMDGOALS) TYPE=<docker|vm> OS=<ubuntu> [ARCH=<amd64|arm64|both>] [VERSION=<version>]"; exit 1; \
 	fi
 	@if ! echo "$(VALID_TYPES)" | grep -qw "$(TYPE)"; then \
 		echo "Invalid type: $(TYPE)"; exit 1; \
@@ -51,9 +50,17 @@ validate: validate-input
 		-var="os_version=$(EFFECTIVE_VERSION)" \
 		.
 
+format:
+	$(PACKER) fmt -check -recursive packer/
+
+format-fix:
+	$(PACKER) fmt -recursive packer/
+
 help:
 	@echo "Available commands:"
 	@echo "  make build TYPE=docker OS=ubuntu [ARCH=amd64|arm64|both] [VERSION=<version>]"
 	@echo "  make validate TYPE=docker OS=ubuntu [ARCH=amd64|arm64|both] [VERSION=<version>]"
 	@echo "  make build TYPE=vm OS=ubuntu [ARCH=amd64|arm64|both] [VERSION=<version>]"
 	@echo "  make validate TYPE=vm OS=ubuntu [ARCH=amd64|arm64|both] [VERSION=<version>]"
+	@echo "  make format"
+	@echo "  make format-fix"

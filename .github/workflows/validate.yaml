@@ -47,3 +47,6 @@ jobs:
             OS=$(echo "${{ matrix.distro }}" | cut -d- -f1) \
             ARCH=${{ matrix.arch }} \
             VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
+
+      - name: Check formatting
+        run: make format

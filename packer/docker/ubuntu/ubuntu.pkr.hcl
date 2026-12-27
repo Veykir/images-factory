@@ -3,9 +3,9 @@ locals {
 }
 
 source "docker" "ubuntu_arm64" {
-  image     = "ubuntu:${var.os_version}"
-  platform  = "linux/arm64"
-  commit    = true
+  image    = "ubuntu:${var.os_version}"
+  platform = "linux/arm64"
+  commit   = true
 
   run_command = [
     "-d",
@@ -18,9 +18,9 @@ source "docker" "ubuntu_arm64" {
 }
 
 source "docker" "ubuntu_amd64" {
-  image     = "ubuntu:${var.os_version}"
-  platform  = "linux/amd64"
-  commit    = true
+  image    = "ubuntu:${var.os_version}"
+  platform = "linux/amd64"
+  commit   = true
 
   run_command = [
     "-d",
