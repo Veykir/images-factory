@@ -24,9 +24,13 @@ iso_arm64 = {
   }
 }
 
-efi_amd64_code = "/opt/homebrew/opt/qemu/share/qemu/edk2-x86_64-code.fd"
-efi_amd64_vars = "/opt/homebrew/opt/qemu/share/qemu/edk2-x86_64-vars.fd"
-efi_arm64_code = "/opt/homebrew/opt/qemu/share/qemu/edk2-aarch64-code.fd"
-efi_arm64_vars = "/opt/homebrew/opt/qemu/share/qemu/edk2-aarch64-vars.fd"
+# Local macOS QEMU firmware
+# efi_amd64_code = "/opt/homebrew/opt/qemu/share/qemu/edk2-x86_64-code.fd"
+# efi_amd64_vars = "/opt/homebrew/opt/qemu/share/qemu/edk2-x86_64-vars.fd"
+# efi_arm64_code = "/opt/homebrew/opt/qemu/share/qemu/edk2-aarch64-code.fd"
+# efi_arm64_vars = "/opt/homebrew/opt/qemu/share/qemu/edk2-aarch64-vars.fd"
+
+# Local macOS QEMU accelerator
+# qemu_accelerator = "hvf"
 
 packer_password = "packer"

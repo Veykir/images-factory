@@ -27,7 +27,7 @@ variable "iso_amd64" {
 
 variable "qemu_accelerator" {
   type    = string
-  default = "hvf" # Linux/Ubuntu: tcg
+  default = "hvf"
 }
 
 variable "efi_arm64_code" {
