@@ -1,9 +1,9 @@
 locals {
-  image_tag = "ubuntu-${var.ubuntu_version}-${formatdate("YYYYMMDD", timestamp())}"
+  image_tag = "ubuntu-${var.os_version}-${formatdate("YYYYMMDD", timestamp())}"
 }
 
 source "docker" "ubuntu_arm64" {
-  image     = "ubuntu:${var.ubuntu_version}"
+  image     = "ubuntu:${var.os_version}"
   platform  = "linux/arm64"
   commit    = true
 
@@ -18,7 +18,7 @@ source "docker" "ubuntu_arm64" {
 }
 
 source "docker" "ubuntu_amd64" {
-  image     = "ubuntu:${var.ubuntu_version}"
+  image     = "ubuntu:${var.os_version}"
   platform  = "linux/amd64"
   commit    = true
 
@@ -33,7 +33,7 @@ source "docker" "ubuntu_amd64" {
 }
 
 build {
-  name = "ubuntu-${var.ubuntu_version}-arm64"
+  name = "ubuntu-${var.os_version}-arm64"
 
   sources = [
     "source.docker.ubuntu_arm64"
@@ -41,6 +41,11 @@ build {
 
   provisioner "shell" {
     script = "../scripts/ubuntu/00-base.sh"
+  }
+
+  provisioner "file" {
+    source      = "../scripts/ubuntu/packages/"
+    destination = "/tmp/packages/"
   }
 
   provisioner "shell" {
@@ -69,7 +74,7 @@ build {
 }
 
 build {
-  name = "ubuntu-${var.ubuntu_version}-amd64"
+  name = "ubuntu-${var.os_version}-amd64"
 
   sources = [
     "source.docker.ubuntu_amd64"
@@ -77,6 +82,11 @@ build {
 
   provisioner "shell" {
     script = "../scripts/ubuntu/00-base.sh"
+  }
+
+  provisioner "file" {
+    source      = "../scripts/ubuntu/packages/"
+    destination = "/tmp/packages/"
   }
 
   provisioner "shell" {

@@ -1,1 +1,1 @@
-ubuntu_version = "26.04"
+os_version = "26.04"

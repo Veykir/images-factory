@@ -27,26 +27,41 @@ jobs:
         if: ${{ !inputs.release_date }}
         run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
-  build-ubuntu:
-    name: Build Ubuntu ${{ matrix.version }}-${{ matrix.arch }}
+  build:
+    name: Build ${{ matrix.os }} ${{ matrix.version }}-${{ matrix.arch }}
     needs: metadata
 
     strategy:
       fail-fast: false
       matrix:
+        arch:
+          - amd64
+          - arm64
         include:
-          - version: "26.04"
+          # Ubuntu Noble
+          - os: ubuntu
+            version: "24.04"
+            arch: amd64
+            runner: ubuntu-24.04
+          - os: ubuntu
+            version: "24.04"
+            arch: arm64
+            runner: ubuntu-24.04-arm
+
+          # Ubuntu Resolute
+          - os: ubuntu
+            version: "26.04"
             arch: amd64
             runner: ubuntu-26.04
-
-          - version: "26.04"
+          - os: ubuntu
+            version: "26.04"
             arch: arm64
             runner: ubuntu-26.04-arm
 
     runs-on: ${{ matrix.runner }}
 
     env:
-      OS: ubuntu
+      OS: ${{ matrix.os }}
       OS_VERSION: ${{ matrix.version }}
       ARCH: ${{ matrix.arch }}
       DATE: ${{ needs.metadata.outputs.date }}
@@ -62,9 +77,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/packer
-          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-${{ hashFiles('packer/docker/ubuntu/**') }}
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.os }}-${{ matrix.version }}-${{ hashFiles(format('packer/docker/{0}/**', matrix.os)) }}
           restore-keys: |
-            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.version }}-
+            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.os }}-${{ matrix.version }}-
 
       - name: Install Packer
         uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
@@ -80,10 +95,15 @@ jobs:
 
       - name: Initialize Packer
         run: packer init .
-        working-directory: ./packer/docker/ubuntu
+        working-directory: ./packer/docker/${{ matrix.os }}
 
       - name: Build Docker Image
-        run: make build TYPE=docker OS=${OS} ARCH=${ARCH}
+        run: |
+          make build \
+            TYPE=docker \
+            OS=${OS} \
+            ARCH=${ARCH} \
+            VERSION=${OS_VERSION}
 
       - name: Push Docker Image to GHCR
         run: |
@@ -91,17 +111,22 @@ jobs:
 
           docker push "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}"
 
-  manifest-ubuntu:
-    name: Create Ubuntu ${{ matrix.version }} manifest
-    needs: [metadata, build-ubuntu]
+  manifest:
+    name: Create ${{ matrix.os }} ${{ matrix.version }} manifest
+    needs: [metadata, build]
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        version: ["26.04"]
+        include:
+          - os: ubuntu
+            version: "24.04"
+          - os: ubuntu
+            version: "26.04"
 
     env:
-      OS: ubuntu
+      OS: ${{ matrix.os }}
       OS_VERSION: ${{ matrix.version }}
       DATE: ${{ needs.metadata.outputs.date }}
 

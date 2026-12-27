@@ -8,11 +8,11 @@ source "qemu" "ubuntu_arm64" {
   efi_firmware_code = var.efi_arm64_code
   efi_firmware_vars = var.efi_arm64_vars
 
-  iso_url      = var.iso_arm64_url
-  iso_checksum = var.iso_arm64_checksum
+  iso_url      = var.iso_arm64[var.os_version].url
+  iso_checksum = var.iso_arm64[var.os_version].checksum
 
-  output_directory = "../../../dist/ubuntu-${var.ubuntu_version}-arm64"
-  vm_name          = "ubuntu-${var.ubuntu_version}-arm64"
+  output_directory = "../../../dist/ubuntu-${var.os_version}-arm64"
+  vm_name          = "ubuntu-${var.os_version}-arm64"
 
   format    = "qcow2"
   disk_size = "20G"
@@ -53,18 +53,18 @@ source "qemu" "ubuntu_arm64" {
 source "qemu" "ubuntu_amd64" {
   qemu_binary = "qemu-system-x86_64"
 
-  machine_type  = "q35"
-  accelerator   = "tcg"
+  machine_type = "q35"
+  accelerator  = "tcg"
 
   efi_boot          = true
   efi_firmware_code = var.efi_amd64_code
   efi_firmware_vars = var.efi_amd64_vars
 
-  iso_url      = var.iso_amd64_url
-  iso_checksum = var.iso_amd64_checksum
+  iso_url      = var.iso_amd64[var.os_version].url
+  iso_checksum = var.iso_amd64[var.os_version].checksum
 
-  output_directory = "../../../dist/ubuntu-${var.ubuntu_version}-amd64"
-  vm_name          = "ubuntu-${var.ubuntu_version}-amd64"
+  output_directory = "../../../dist/ubuntu-${var.os_version}-amd64"
+  vm_name          = "ubuntu-${var.os_version}-amd64"
 
   format    = "qcow2"
   disk_size = "20G"
@@ -75,9 +75,9 @@ source "qemu" "ubuntu_amd64" {
   cpus   = 4
   memory = 4096
 
-  headless = false
+  headless = true
   qemuargs = [
-    ["-display", "cocoa"],
+    # ["-display", "cocoa"], # when using headless = false
     ["-monitor", "none"]
   ]
 
@@ -103,7 +103,7 @@ source "qemu" "ubuntu_amd64" {
 }
 
 build {
-  name = "ubuntu-26.04.1-arm64"
+  name = "ubuntu-${var.os_version}-arm64"
 
   sources = [
     "source.qemu.ubuntu_arm64"
@@ -112,6 +112,11 @@ build {
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
     execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "file" {
+    source      = "../scripts/ubuntu/packages/"
+    destination = "/tmp/packages/"
   }
 
   provisioner "shell" {
@@ -136,7 +141,7 @@ build {
 }
 
 build {
-  name = "ubuntu-26.04.1-amd64"
+  name = "ubuntu-${var.os_version}-amd64"
 
   sources = [
     "source.qemu.ubuntu_amd64"
@@ -145,6 +150,11 @@ build {
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
     execute_command = "sudo -E bash '{{ .Path }}'"
+  }
+
+  provisioner "file" {
+    source      = "../scripts/ubuntu/packages/"
+    destination = "/tmp/packages/"
   }
 
   provisioner "shell" {

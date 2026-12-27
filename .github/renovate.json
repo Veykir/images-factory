@@ -18,8 +18,9 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "Update GitHub tools in Ubuntu package manifests",
       "managerFilePatterns": [
-        "/^packer\\/(docker|vm)\\/scripts\\/ubuntu\\/10-tools\\.sh$/"
+        "/^packer\\/(docker|vm)\\/scripts\\/ubuntu\\/packages\\/(noble|resolute)\\.env$/"
       ],
       "matchStrings": [
         "# renovate: datasource=github-tags depName=(?<depName>[^\\s]+)\\s+[A-Z0-9_]+_VERSION=\"(?<currentValue>[^\"]+)\""
@@ -28,11 +29,24 @@
       "versioningTemplate": "semver",
       "extractVersionTemplate": "^v(?<version>.*)$"
     },
-
     {
       "customType": "regex",
+      "description": "Update Ubuntu Noble packages",
       "managerFilePatterns": [
-        "/^packer\\/(docker|vm)\\/scripts\\/ubuntu\\/10-tools\\.sh$/"
+        "/^packer\\/(docker|vm)\\/scripts\\/ubuntu\\/packages\\/noble\\.env$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=deb depName=(?<depName>[^\\s]+)\\s+[A-Z0-9_]+_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "deb",
+      "versioningTemplate": "deb",
+      "registryUrlTemplate": "https://archive.ubuntu.com/ubuntu?suite=noble&components=main,universe,restricted,multiverse&binaryArch=amd64"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Ubuntu Resolute packages",
+      "managerFilePatterns": [
+        "/^packer\\/(docker|vm)\\/scripts\\/ubuntu\\/packages\\/resolute\\.env$/"
       ],
       "matchStrings": [
         "# renovate: datasource=deb depName=(?<depName>[^\\s]+)\\s+[A-Z0-9_]+_VERSION=\"(?<currentValue>[^\"]+)\""

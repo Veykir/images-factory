@@ -1,22 +1,28 @@
-variable "ubuntu_version" {
+variable "os_version" {
   type    = string
-  default = "26.04.1"
+  default = "26.04"
+
+  validation {
+    condition = contains(
+      ["24.04", "26.04"],
+      var.os_version
+    )
+    error_message = "Supported Ubuntu versions are 24.04 and 26.04"
+  }
 }
 
-variable "iso_arm64_url" {
-  type = string
+variable "iso_arm64" {
+  type = map(object({
+    url      = string
+    checksum = string
+  }))
 }
 
-variable "iso_arm64_checksum" {
-  type = string
-}
-
-variable "iso_amd64_url" {
-  type = string
-}
-
-variable "iso_amd64_checksum" {
-  type = string
+variable "iso_amd64" {
+  type = map(object({
+    url      = string
+    checksum = string
+  }))
 }
 
 variable "qemu_accelerator" {
