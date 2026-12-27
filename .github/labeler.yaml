@@ -13,7 +13,7 @@ image/qcow2:
   - changed-files:
       - any-glob-to-any-file:
           - packer/vm/**/*
-          - scripts/prepare-qemu.sh
+          - .github/scripts/prepare-qemu.sh
 
 area/meta:
   - changed-files:

@@ -47,7 +47,7 @@ jobs:
 
       - name: Prepare QEMU
         if: ${{ matrix.type == 'vm' }}
-        run: bash scripts/prepare-qemu.sh
+        run: bash .github/scripts/prepare-qemu.sh
 
       - name: Initialize Packer
         run: packer init .
