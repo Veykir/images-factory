@@ -45,7 +45,7 @@ jobs:
       contents: read
       packages: write
 
-    uses: ./.github/workflows/docker-images.yaml
+    uses: ./.github/workflows/release_docker_images.yaml
     with:
       release_date: ${{ needs.metadata.outputs.date }}
 
