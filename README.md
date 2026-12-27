@@ -1,6 +1,7 @@
 # Veykir's Images Factory
 
 [![Validate Workflow Badge](https://github.com/Veykir/images-factory/actions/workflows/validate.yaml/badge.svg)](https://github.com/Veykir/images-factory/actions)
+[![Build Workflow Badge](https://github.com/Veykir/images-factory/actions/workflows/build.yaml/badge.svg)](https://github.com/Veykir/images-factory/actions)
 [![Last Commit Badge](https://img.shields.io/github/last-commit/Veykir/images-factory)](https://github.com/Veykir/images-factory/commits/main)
 [![License Badge](https://img.shields.io/github/license/Veykir/images-factory)](./LICENSE.md)
 
