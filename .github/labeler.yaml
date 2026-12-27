@@ -1,4 +1,19 @@
 # Project specific auto-labeler
+os/ubuntu:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packer/**/ubuntu/**/*
+
+image/docker:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packer/docker/**/*
+
+image/qcow2:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packer/vm/**/*
+          - scripts/prepare-qemu.sh
 
 area/meta:
   - changed-files:
@@ -21,82 +36,4 @@ area/github:
 area/docker:
   - changed-files:
       - any-glob-to-any-file:
-          - Dockerfile
-
-area/dependencies:
-  - changed-files:
-      - any-glob-to-any-file:
-          - Cargo.lock
-          - Cargo.toml
-          - website/package.json
-          - website/package-lock.json
-
-area/scripts:
-  - changed-files:
-      - any-glob-to-any-file:
-          - scripts/**/*
-
-area/website:
-  - changed-files:
-      - any-glob-to-any-file:
-          - website/**/*
-
-area/modules:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/**/*
-
-module/dns:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/dns/**/*
-
-module/domain-takeover:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/domain_takeover/**/*
-
-module/emails:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/emails/**/*
-
-module/endpoints:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/endpoints/**/*
-
-module/files:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/files/**/*
-
-module/geoip:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/geoip/**/*
-
-module/infrastructure:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/infrastructure/**/*
-
-module/scripting:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/scripting/**/*
-
-module/subdomains:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/subdomains/**/*
-
-module/technologies:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/technologies/**/*
-
-module/tls:
-  - changed-files:
-      - any-glob-to-any-file:
-          - src/modules/tls/**/*
+          - distribution/vm.Dockerfile

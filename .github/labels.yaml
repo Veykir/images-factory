@@ -1,3 +1,16 @@
+# Operating Systems
+- name: "os/ubuntu"
+  color: "#E95420"
+  description: "Changes affecting Ubuntu-based images"
+
+# Image Types
+- name: "image/docker"
+  color: "#2496ED"
+  description: "Changes affecting Docker container images"
+- name: "image/qcow2"
+  color: "#8A2BE2"
+  description: "Changes affecting QCOW2 virtual machine images"
+
 # Tools
 - name: "tool/binwalk"
   color: "#A3E4D7"
