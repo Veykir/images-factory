@@ -111,7 +111,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo -E PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
   }
 
   provisioner "file" {
@@ -149,7 +149,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo -E PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
   }
 
   provisioner "file" {

@@ -121,7 +121,6 @@ apt-get clean
 rm -rf \
   /var/lib/apt/lists/* \
   /root/.cargo \
-  /root/.cache \
-  /tmp/*
+  /root/.cache
 
 echo "Forensic tools installation completed successfully."

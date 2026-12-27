@@ -41,4 +41,12 @@ if systemctl cat qemu-guest-agent.socket >/dev/null 2>&1; then
 fi
 systemctl enable ssh.service
 
+mkdir -p /tmp/packages
+chown "${PACKER_USERNAME}:${PACKER_USERNAME}" /tmp/packages
+chmod 755 /tmp/packages
+
+mkdir -p /tmp/licenses
+chown "${PACKER_USERNAME}:${PACKER_USERNAME}" /tmp/licenses
+chmod 755 /tmp/licenses
+
 echo "Ubuntu base provisioning completed."
