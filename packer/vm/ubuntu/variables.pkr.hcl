@@ -7,7 +7,7 @@ variable "os_version" {
       ["24.04", "26.04"],
       var.os_version
     )
-    error_message = "Supported Ubuntu versions are 24.04 and 26.04"
+    error_message = "Supported Ubuntu versions are 24.04 and 26.04."
   }
 }
 
