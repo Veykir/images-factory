@@ -31,19 +31,23 @@ variable "qemu_accelerator" {
 }
 
 variable "efi_arm64_code" {
-  type = string
+  type    = string
+  default = ""
 }
 
 variable "efi_arm64_vars" {
-  type = string
+  type    = string
+  default = ""
 }
 
 variable "efi_amd64_code" {
-  type = string
+  type    = string
+  default = ""
 }
 
 variable "efi_amd64_vars" {
-  type = string
+  type    = string
+  default = ""
 }
 
 variable "packer_username" {
