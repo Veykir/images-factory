@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-sudo apt update
-sudo apt install -y \
+sudo apt-get update
+sudo apt-get install -y \
   qemu-system-x86 \
   qemu-system-arm \
   qemu-utils \
@@ -20,7 +20,6 @@ AMD_VARS="/usr/share/OVMF/OVMF_VARS_4M.fd"
 
 cp "${ARM_VARS}" "${EFI_DIR}/arm64-vars.fd"
 cp "${AMD_VARS}" "${EFI_DIR}/amd64-vars.fd"
-
 
 if [[ -e /dev/kvm ]]; then
   QEMU_ACCELERATOR="kvm"
