@@ -28,7 +28,7 @@ jobs:
         run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build ${{ matrix.os }} ${{ matrix.version }}-${{ matrix.arch }}
+    name: Build ${{ matrix.distro }}-${{ matrix.arch }}
     needs: metadata
 
     strategy:
@@ -37,32 +37,20 @@ jobs:
         arch:
           - amd64
           - arm64
-        include:
-          # Ubuntu Noble
-          - os: ubuntu
-            version: "24.04"
-            arch: amd64
-            runner: ubuntu-24.04
-          - os: ubuntu
-            version: "24.04"
-            arch: arm64
-            runner: ubuntu-24.04-arm
+        distro:
+          - ubuntu-24.04
+          - ubuntu-26.04
 
-          # Ubuntu Resolute
-          - os: ubuntu
-            version: "26.04"
-            arch: amd64
-            runner: ubuntu-26.04
-          - os: ubuntu
-            version: "26.04"
-            arch: arm64
-            runner: ubuntu-26.04-arm
-
-    runs-on: ${{ matrix.runner }}
+    runs-on: >-
+      ${{
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'amd64' && 'ubuntu-24.04' ||
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'arm64' && 'ubuntu-24.04-arm' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'amd64' && 'ubuntu-26.04' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'arm64' && 'ubuntu-26.04-arm'
+      }}
 
     env:
-      OS: ${{ matrix.os }}
-      OS_VERSION: ${{ matrix.version }}
+      DISTRO: ${{ matrix.distro }}
       ARCH: ${{ matrix.arch }}
       DATE: ${{ needs.metadata.outputs.date }}
       PACKER_CACHE_DIR: ~/.cache/packer
@@ -77,9 +65,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/packer
-          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.os }}-${{ matrix.version }}-${{ hashFiles(format('packer/docker/{0}/**', matrix.os)) }}
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles(format('packer/docker/{0}/**', 'ubuntu')) }}
           restore-keys: |
-            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.os }}-${{ matrix.version }}-
+            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
 
       - name: Install Packer
         uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
@@ -95,39 +83,42 @@ jobs:
 
       - name: Initialize Packer
         run: packer init .
-        working-directory: ./packer/docker/${{ matrix.os }}
+        working-directory: ./packer/docker/${{ env.DISTRO }}
 
       - name: Build Docker Image
         run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
           make build \
             TYPE=docker \
-            OS=${OS} \
-            ARCH=${ARCH} \
-            VERSION=${OS_VERSION}
+            OS="${OS}" \
+            ARCH="${ARCH}" \
+            VERSION="${OS_VERSION}"
 
       - name: Push Docker Image to GHCR
         run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
           IMAGE="ghcr.io/veykir/veykir-container"
 
           docker push "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}"
 
   manifest:
-    name: Create ${{ matrix.os }} ${{ matrix.version }} manifest
+    name: Create ${{ matrix.distro }} manifest
     needs: [metadata, build]
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu
-            version: "24.04"
-          - os: ubuntu
-            version: "26.04"
+        distro:
+          - ubuntu-24.04
+          - ubuntu-26.04
 
     env:
-      OS: ${{ matrix.os }}
-      OS_VERSION: ${{ matrix.version }}
+      DISTRO: ${{ matrix.distro }}
       DATE: ${{ needs.metadata.outputs.date }}
 
     steps:
@@ -143,6 +134,9 @@ jobs:
 
       - name: Create multi-architecture manifest
         run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
           IMAGE="ghcr.io/veykir/veykir-container"
 
           docker buildx imagetools create \

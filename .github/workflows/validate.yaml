@@ -25,11 +25,9 @@ jobs:
         arch:
           - amd64
           - arm64
-        include:
-          - os: ubuntu
-            version: "24.04"
-          - os: ubuntu
-            version: "26.04"
+        distro:
+          - ubuntu-24.04
+          - ubuntu-26.04
 
     steps:
       - name: Checkout code
@@ -46,6 +44,6 @@ jobs:
         run: |
           make validate \
             TYPE=${{ matrix.type }} \
-            OS=${{ matrix.os }} \
+            OS=$(echo "${{ matrix.distro }}" | cut -d- -f1) \
             ARCH=${{ matrix.arch }} \
-            VERSION=${{ matrix.version }}
+            VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
