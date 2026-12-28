@@ -8,10 +8,28 @@ on:
         required: true
         type: choice
         options:
+          - all
           - docker
           - vm
-          - both
-        default: both
+        default: all
+      arch:
+        description: Architecture to build
+        required: true
+        type: choice
+        options:
+          - all
+          - amd64
+          - arm64
+        default: all
+      distro:
+        description: Distribution to build
+        required: true
+        type: choice
+        options:
+          - all
+          - ubuntu-24.04
+          - ubuntu-26.04
+        default: all
 
 permissions:
   contents: read
@@ -25,20 +43,30 @@ jobs:
         matrix.arch == 'arm64' && 'ubuntu-24.04-arm'
       }}
 
+    env:
+      PACKER_CACHE_DIR: ~/.cache/packer
+
     strategy:
       fail-fast: false
       matrix:
-        type: ${{ inputs.type == 'both' && fromJSON('["docker", "vm"]') || fromJSON(format('["{0}"]', inputs.type)) }}
-        arch:
-          - amd64
-          - arm64
-        distro:
-          - ubuntu-24.04
-          - ubuntu-26.04
+        type: ${{ inputs.type == 'all' && fromJSON('["docker", "vm"]') || fromJSON(format('["{0}"]', inputs.type)) }}
+        arch: ${{ inputs.arch == 'all' && fromJSON('["amd64", "arm64"]') || fromJSON(format('["{0}"]', inputs.arch)) }}
+        distro: ${{ inputs.distro == 'all' && fromJSON('["ubuntu-24.04", "ubuntu-26.04"]') || fromJSON(format('["{0}"]', inputs.distro)) }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Cache Packer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/packer
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
+          restore-keys: |
+            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
+            packer-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install Packer
         uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main

@@ -65,9 +65,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/packer
-          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles(format('packer/docker/{0}/**', 'ubuntu')) }}
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
           restore-keys: |
             packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
+            packer-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install Packer
         uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main

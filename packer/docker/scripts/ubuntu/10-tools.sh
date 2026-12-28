@@ -116,20 +116,4 @@ apt-get purge -y \
   libjpeg-dev \
   libusb-1.0-0-dev
 
-if [[ -x /root/.cargo/bin/rustup ]]; then
-  /root/.cargo/bin/rustup self uninstall -y || true
-fi
-
-rm -rf \
-  /root/.cargo \
-  /root/.rustup \
-  /root/.cache \
-  /tmp/* \
-  /var/tmp/*
-
-apt-get autoremove --purge -y
-apt-get clean
-
-rm -rf /var/lib/apt/lists/*
-
 echo "Forensic tools installation completed successfully."

@@ -21,7 +21,7 @@ source "qemu" "ubuntu_arm64" {
   net_device     = "virtio-net"
 
   cpus   = 4
-  memory = 4096
+  memory = 8192
 
   headless = true
   qemuargs = [
@@ -35,10 +35,10 @@ source "qemu" "ubuntu_arm64" {
 
   boot_command = [
     "<wait5>",
-    "<esc><wait>",
-    "c<wait>",
-    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait>",
-    "initrd /casper/initrd<enter><wait>",
+    "<esc><wait2>",
+    "c<wait5>",
+    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait5>",
+    "initrd /casper/initrd<enter><wait5>",
     "boot<enter>"
   ]
 
@@ -73,7 +73,7 @@ source "qemu" "ubuntu_amd64" {
   net_device     = "virtio-net"
 
   cpus   = 4
-  memory = 4096
+  memory = 8192
 
   headless = true
   qemuargs = [
@@ -87,10 +87,10 @@ source "qemu" "ubuntu_amd64" {
 
   boot_command = [
     "<wait5>",
-    "<esc><wait>",
-    "c<wait>",
-    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait>",
-    "initrd /casper/initrd<enter><wait>",
+    "<esc><wait2>",
+    "c<wait5>",
+    "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait5>",
+    "initrd /casper/initrd<enter><wait5>",
     "boot<enter>"
   ]
 
@@ -111,7 +111,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
-    execute_command = "sudo -E PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
+    execute_command = "sudo PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
   }
 
   provisioner "file" {
@@ -121,7 +121,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/10-tools.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 
   provisioner "file" {
@@ -131,12 +131,12 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/11-licenses.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/99-cleanup.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 }
 
@@ -149,7 +149,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/00-base.sh"
-    execute_command = "sudo -E PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
+    execute_command = "sudo PACKER_USERNAME='${var.packer_username}' bash '{{ .Path }}'"
   }
 
   provisioner "file" {
@@ -159,7 +159,7 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/10-tools.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 
   provisioner "file" {
@@ -169,11 +169,11 @@ build {
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/11-licenses.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 
   provisioner "shell" {
     script          = "../scripts/ubuntu/99-cleanup.sh"
-    execute_command = "sudo -E bash '{{ .Path }}'"
+    execute_command = "sudo bash '{{ .Path }}'"
   }
 }

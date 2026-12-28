@@ -108,19 +108,12 @@ ln -sf /opt/yara-x/yr /usr/local/bin/yr
 apt-get purge -y \
   build-essential \
   cargo \
+  rustc \
   autoconf \
   automake \
   pkg-config \
   python3-dev \
   libjpeg-dev \
   libusb-1.0-0-dev
-
-apt-get autoremove -y
-apt-get clean
-
-rm -rf \
-  /var/lib/apt/lists/* \
-  /root/.cargo \
-  /root/.cache
 
 echo "Forensic tools installation completed successfully."
