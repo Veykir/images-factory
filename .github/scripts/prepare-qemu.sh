@@ -24,12 +24,21 @@ cp "${AMD_VARS}" "${EFI_DIR}/amd64-vars.fd"
 # https://superci.dev/blog/github-actions-kvm
 QEMU_ACCELERATOR="tcg"
 if [[ -e /dev/kvm ]]; then
+  echo "KVM device found:"
+  ls -l /dev/kvm
   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
   sudo udevadm control --reload-rules
-  sudo udevadm trigger --name-match=kvm
-  if [[ -w /dev/kvm ]]; then
+  sudo udevadm trigger --name-match=kvm || true
+  sudo chmod 0666 /dev/kvm
+
+  echo "KVM permissions after setup:"
+  ls -l /dev/kvm
+
+  if [[ -r /dev/kvm && -w /dev/kvm ]]; then
     QEMU_ACCELERATOR="kvm"
   fi
+else
+  echo "/dev/kvm does not exist on this runner."
 fi
 
 {
