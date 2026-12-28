@@ -44,7 +44,7 @@ source "qemu" "ubuntu_arm64" {
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "90m"
+  ssh_timeout  = "120m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"
@@ -96,7 +96,7 @@ source "qemu" "ubuntu_amd64" {
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "90m"
+  ssh_timeout  = "120m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"
