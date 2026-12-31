@@ -1,7 +1,7 @@
 source "qemu" "ubuntu_arm64" {
   qemu_binary = "qemu-system-aarch64"
 
-  machine_type = "virt"
+  machine_type = "virt,gic-version=max"
   accelerator  = var.qemu_accelerator
 
   efi_boot          = true
@@ -21,30 +21,33 @@ source "qemu" "ubuntu_arm64" {
   net_device     = "virtio-net"
 
   cpus   = 4
-  memory = 8192
+  memory = 4096
 
   headless = true
   qemuargs = [
     # ["-display", "cocoa"], # when using headless = false
-    ["-monitor", "none"]
+    ["-cpu", "max,pauth-impdef=on"],
+    ["-monitor", "none"],
+    ["-device", "ramfb"],
+    ["-device", "nec-usb-xhci,id=usb"],
+    ["-device", "usb-kbd,bus=usb.0"],
   ]
 
-  http_directory = var.http_directory
+  http_directory = "${path.root}/http/arm64"
 
   boot_wait = "10s"
 
   boot_command = [
-    "<wait5>",
-    "<esc><wait2>",
-    "c<wait5>",
+    "<esc><wait>",
+    "c<wait2>",
     "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait5>",
-    "initrd /casper/initrd<enter><wait5>",
+    "initrd /casper/initrd<enter><wait>",
     "boot<enter>"
   ]
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "240m"
+  ssh_timeout  = "120m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"
@@ -81,7 +84,7 @@ source "qemu" "ubuntu_amd64" {
     ["-monitor", "none"]
   ]
 
-  http_directory = var.http_directory
+  http_directory = "${path.root}/http/amd64"
 
   boot_wait = "10s"
 
@@ -96,7 +99,7 @@ source "qemu" "ubuntu_amd64" {
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "240m"
+  ssh_timeout  = "120m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"

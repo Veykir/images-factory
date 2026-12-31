@@ -59,8 +59,3 @@ variable "packer_password" {
   type      = string
   sensitive = true
 }
-
-variable "http_directory" {
-  type    = string
-  default = "http"
-}
