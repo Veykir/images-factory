@@ -46,7 +46,7 @@ jobs:
       }}
 
     env:
-      PACKER_CACHE_DIR: ~/.cache/packer
+      PACKER_CACHE_DIR: $RUNNER_TEMP/packer-cache
 
     strategy:
       fail-fast: false
@@ -61,10 +61,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Prepare Packer cache
+        run: |
+          mkdir -p "$PACKER_CACHE_DIR"
+          echo "Packer cache: $PACKER_CACHE_DIR"
+
       - name: Cache Packer downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/packer
+          path: ${{ env.PACKER_CACHE_DIR }}
           key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
           restore-keys: |
             packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
