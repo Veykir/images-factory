@@ -53,7 +53,6 @@ jobs:
       DISTRO: ${{ matrix.distro }}
       ARCH: ${{ matrix.arch }}
       DATE: ${{ needs.metadata.outputs.date }}
-      PACKER_CACHE_DIR: $RUNNER_TEMP/packer-cache
 
     steps:
       - name: Checkout code
@@ -63,13 +62,14 @@ jobs:
 
       - name: Prepare Packer cache
         run: |
-          mkdir -p "$PACKER_CACHE_DIR"
-          echo "Packer cache: $PACKER_CACHE_DIR"
+          echo "PACKER_CACHE_DIR=$RUNNER_TEMP/packer-cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/packer-cache"
+          echo "Packer cache: $RUNNER_TEMP/packer-cache"
 
       - name: Cache Packer downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ env.PACKER_CACHE_DIR }}
+          path: ${{ runner.temp }}/packer-cache
           key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
           restore-keys: |
             packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
@@ -105,6 +105,13 @@ jobs:
             OS="${OS}" \
             ARCH="${ARCH}" \
             VERSION="${OS_VERSION}"
+
+      - name: Inspect Packer cache
+        if: always()
+        run: |
+          echo "Packer cache: $PACKER_CACHE_DIR"
+          du -sh "$PACKER_CACHE_DIR" || true
+          find "$PACKER_CACHE_DIR" -type f -printf '%p (%s bytes)\n'
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

@@ -45,9 +45,6 @@ jobs:
         matrix.distro == 'ubuntu-26.04' && matrix.arch == 'arm64' && 'ubuntu-26.04-arm'
       }}
 
-    env:
-      PACKER_CACHE_DIR: $RUNNER_TEMP/packer-cache
-
     strategy:
       fail-fast: false
       matrix:
@@ -63,13 +60,14 @@ jobs:
 
       - name: Prepare Packer cache
         run: |
-          mkdir -p "$PACKER_CACHE_DIR"
-          echo "Packer cache: $PACKER_CACHE_DIR"
+          echo "PACKER_CACHE_DIR=$RUNNER_TEMP/packer-cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/packer-cache"
+          echo "Packer cache: $RUNNER_TEMP/packer-cache"
 
       - name: Cache Packer downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ env.PACKER_CACHE_DIR }}
+          path: ${{ runner.temp }}/packer-cache
           key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
           restore-keys: |
             packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
@@ -103,6 +101,13 @@ jobs:
             OS=$(echo "${{ matrix.distro }}" | cut -d- -f1) \
             ARCH=${{ matrix.arch }} \
             VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
+
+      - name: Inspect Packer cache
+        if: always()
+        run: |
+          echo "Packer cache: $PACKER_CACHE_DIR"
+          du -sh "$PACKER_CACHE_DIR" || true
+          find "$PACKER_CACHE_DIR" -type f -printf '%p (%s bytes)\n'
 
       - name: Validate VM disk
         if: ${{ matrix.type == 'vm' }}
