@@ -1,0 +1,190 @@
+name: Release VM Images
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_date:
+        description: Release date (YYYYMMDD)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  metadata:
+    name: Prepare release metadata
+    runs-on: ubuntu-latest
+
+    outputs:
+      date: ${{ inputs.release_date || steps.release.outputs.date }}
+
+    steps:
+      - name: Set release date
+        id: release
+        if: ${{ !inputs.release_date }}
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.distro }}-${{ matrix.arch }}
+    needs: metadata
+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - amd64
+          - arm64
+        distro:
+          - ubuntu-24.04
+          - ubuntu-26.04
+
+    runs-on: >-
+      ${{
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'amd64' && 'ubuntu-24.04' ||
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'arm64' && 'ubuntu-24.04-arm' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'amd64' && 'ubuntu-26.04' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'arm64' && 'ubuntu-26.04-arm'
+      }}
+
+    env:
+      DISTRO: ${{ matrix.distro }}
+      ARCH: ${{ matrix.arch }}
+      DATE: ${{ needs.metadata.outputs.date }}
+      PACKER_CACHE_DIR: ~/.cache/packer
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Cache Packer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/packer
+          key: packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-${{ hashFiles('packer/**') }}
+          restore-keys: |
+            packer-${{ runner.os }}-${{ runner.arch }}-${{ matrix.distro }}-
+            packer-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install Packer
+        uses: hashicorp/setup-packer@fa751a021504237596a6075c39a86e990d17b6d9 # main
+        with:
+          version: "1.16.3"
+
+      - name: Prepare QEMU
+        run: bash .github/scripts/prepare-qemu.sh
+
+      - name: Initialize Packer
+        run: packer init .
+        working-directory: ./packer/vm
+
+      - name: Validate
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          make validate \
+            TYPE=vm \
+            OS="${OS}" \
+            ARCH="${ARCH}" \
+            VERSION="${OS_VERSION}"
+
+      - name: Build VM
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          make build \
+            TYPE=vm \
+            OS="${OS}" \
+            ARCH="${ARCH}" \
+            VERSION="${OS_VERSION}"
+
+      - name: Validate VM disk
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          DISK_DIR="dist/${OS}-${OS_VERSION}-${ARCH}"
+          DISK_IMAGE="${DISK_DIR}/${OS}-${OS_VERSION}-${ARCH}"
+          if [ ! -f "${DISK_IMAGE}" ]; then
+            echo "::error::Disk image not found: ${DISK_IMAGE}"
+            exit 1
+          fi
+
+          qemu-img check "${DISK_IMAGE}"
+          qemu-img info "${DISK_IMAGE}"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build ContainerDisk image
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          DISK_DIR="dist/${OS}-${OS_VERSION}-${ARCH}"
+          DISK_IMAGE="${DISK_DIR}/${OS}-${OS_VERSION}-${ARCH}"
+          IMAGE="ghcr.io/veykir/veykir-vm"
+
+          docker build \
+            -f distribution/vm.Dockerfile \
+            --build-arg DISK_IMAGE="${DISK_IMAGE}" \
+            -t "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}" \
+            .
+
+      - name: Push VM image to GHCR
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          IMAGE="ghcr.io/veykir/veykir-vm"
+
+          docker push "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}"
+
+  manifest:
+    name: Create ${{ matrix.distro }} manifest
+    needs: [metadata, build]
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - ubuntu-24.04
+          - ubuntu-26.04
+
+    env:
+      DISTRO: ${{ matrix.distro }}
+      DATE: ${{ needs.metadata.outputs.date }}
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-architecture manifest
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          IMAGE="ghcr.io/veykir/veykir-vm"
+
+          docker buildx imagetools create \
+            --tag "${IMAGE}:${OS}-${OS_VERSION}-${DATE}" \
+            "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-amd64" \
+            "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-arm64"

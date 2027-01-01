@@ -75,16 +75,20 @@ jobs:
         with:
           version: "1.16.3"
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Initialize Packer
         run: packer init .
         working-directory: ./packer/docker/${{ env.DISTRO }}
+
+      - name: Validate
+        run: |
+          OS=$(echo "${DISTRO}" | cut -d- -f1)
+          OS_VERSION=$(echo "${DISTRO}" | cut -d- -f2-)
+
+          make validate \
+            TYPE=docker \
+            OS="${OS}" \
+            ARCH="${ARCH}" \
+            VERSION="${OS_VERSION}"
 
       - name: Build Docker Image
         run: |
@@ -96,6 +100,13 @@ jobs:
             OS="${OS}" \
             ARCH="${ARCH}" \
             VERSION="${OS_VERSION}"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push Docker Image to GHCR
         run: |

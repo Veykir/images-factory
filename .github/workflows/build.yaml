@@ -39,8 +39,10 @@ jobs:
     name: Build ${{ matrix.type }} / ${{ matrix.distro }} / ${{ matrix.arch }}
     runs-on: >-
       ${{
-        matrix.arch == 'amd64' && 'ubuntu-latest' ||
-        matrix.arch == 'arm64' && 'ubuntu-24.04-arm'
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'amd64' && 'ubuntu-24.04' ||
+        matrix.distro == 'ubuntu-24.04' && matrix.arch == 'arm64' && 'ubuntu-24.04-arm' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'amd64' && 'ubuntu-26.04' ||
+        matrix.distro == 'ubuntu-26.04' && matrix.arch == 'arm64' && 'ubuntu-26.04-arm'
       }}
 
     env:
@@ -96,3 +98,37 @@ jobs:
             OS=$(echo "${{ matrix.distro }}" | cut -d- -f1) \
             ARCH=${{ matrix.arch }} \
             VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
+
+      - name: Validate VM disk
+        if: ${{ matrix.type == 'vm' }}
+        run: |
+          OS=$(echo "${{ matrix.distro }}" | cut -d- -f1)
+          OS_VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
+
+          DISK_DIR="dist/${OS}-${OS_VERSION}-${{ matrix.arch }}"
+          DISK_IMAGE="${DISK_DIR}/${OS}-${OS_VERSION}-${{ matrix.arch }}"
+          if [ ! -f "${DISK_IMAGE}" ]; then
+            echo "::error::Disk image not found: ${DISK_IMAGE}"
+            exit 1
+          fi
+
+          qemu-img check "${DISK_IMAGE}"
+          qemu-img info "${DISK_IMAGE}"
+
+      - name: Build ContainerDisk image
+        if: ${{ matrix.type == 'vm' }}
+        run: |
+          OS=$(echo "${{ matrix.distro }}" | cut -d- -f1)
+          OS_VERSION=$(echo "${{ matrix.distro }}" | cut -d- -f2-)
+          ARCH="${{ matrix.arch }}"
+          DATE=$(date -u +%Y%m%d)
+
+          DISK_DIR="dist/${OS}-${OS_VERSION}-${ARCH}"
+          DISK_IMAGE="${DISK_DIR}/${OS}-${OS_VERSION}-${ARCH}"
+          IMAGE="ghcr.io/veykir/veykir-vm"
+
+          docker build \
+            -f distribution/vm.Dockerfile \
+            --build-arg DISK_IMAGE="${DISK_IMAGE}" \
+            -t "${IMAGE}:${OS}-${OS_VERSION}-${DATE}-${ARCH}" \
+            .

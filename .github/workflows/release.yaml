@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: true
+      create_vm_images:
+        description: Create and push VM images
+        required: true
+        type: boolean
+        default: true
       create_git_tag:
         description: Create Git tag and GitHub Release
         required: true
@@ -25,6 +30,7 @@ jobs:
 
     outputs:
       date: ${{ steps.release.outputs.date }}
+      release_date: ${{ steps.release.outputs.release_date }}
       version: ${{ steps.release.outputs.version }}
 
     steps:
@@ -32,8 +38,10 @@ jobs:
         id: release
         run: |
           DATE="$(date -u +%Y%m%d)"
+          RELEASE_DATE="$(date -u +%Y-%m-%d)"
 
           echo "date=${DATE}" >> "$GITHUB_OUTPUT"
+          echo "release_date=${RELEASE_DATE}" >> "$GITHUB_OUTPUT"
           echo "version=v${DATE}" >> "$GITHUB_OUTPUT"
 
   docker:
@@ -49,9 +57,22 @@ jobs:
     with:
       release_date: ${{ needs.metadata.outputs.date }}
 
+  vm:
+    name: Create VM images
+    needs: metadata
+    if: ${{ inputs.create_vm_images }}
+
+    permissions:
+      contents: read
+      packages: write
+
+    uses: ./.github/workflows/release_vm_images.yaml
+    with:
+      release_date: ${{ needs.metadata.outputs.date }}
+
   release:
     name: Create GitHub Release
-    needs: [metadata, docker]
+    needs: [metadata, docker, vm]
     runs-on: ubuntu-latest
 
     if: >-
@@ -61,6 +82,10 @@ jobs:
         (
           needs.docker.result == 'success' ||
           needs.docker.result == 'skipped'
+        ) &&
+        (
+          needs.vm.result == 'success' ||
+          needs.vm.result == 'skipped'
         )
       }}
 
@@ -83,9 +108,10 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_DATE: ${{ needs.metadata.outputs.release_date }}
           VERSION: ${{ needs.metadata.outputs.version }}
         run: |
           gh release create "$VERSION" \
             --verify-tag \
-            --title "Veykir Pre-built Images $VERSION" \
+            --title "Release $RELEASE_DATE" \
             --generate-notes

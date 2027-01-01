@@ -1,3 +1,4 @@
 FROM scratch
 
-COPY --chown=107:107 ubuntu.qcow2 /disk/disk.qcow2
+ARG DISK_IMAGE
+COPY --chown=107:107 ${DISK_IMAGE} /disk/disk.qcow2
