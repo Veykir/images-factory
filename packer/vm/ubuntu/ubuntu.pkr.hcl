@@ -36,7 +36,6 @@ source "qemu" "ubuntu_arm64" {
   http_directory = "${path.root}/http/arm64"
 
   boot_wait = "10s"
-
   boot_command = [
     "<esc><wait>",
     "c<wait2>",
@@ -47,7 +46,7 @@ source "qemu" "ubuntu_arm64" {
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "120m"
+  ssh_timeout  = "200m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"
@@ -87,19 +86,17 @@ source "qemu" "ubuntu_amd64" {
   http_directory = "${path.root}/http/amd64"
 
   boot_wait = "10s"
-
   boot_command = [
-    "<wait5>",
-    "<esc><wait2>",
-    "c<wait5>",
+    "<esc><wait>",
+    "c<wait2>",
     "linux /casper/vmlinuz autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait5>",
-    "initrd /casper/initrd<enter><wait5>",
+    "initrd /casper/initrd<enter><wait>",
     "boot<enter>"
   ]
 
   ssh_username = var.packer_username
   ssh_password = var.packer_password
-  ssh_timeout  = "120m"
+  ssh_timeout  = "200m"
 
   shutdown_command = "sudo -n bash -c 'rm -f /etc/sudoers.d/${var.packer_username}; userdel --remove --force ${var.packer_username} || true; sync; systemctl poweroff'"
   shutdown_timeout = "5m"
